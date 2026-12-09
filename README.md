@@ -34,7 +34,7 @@ FM 的 PA 通常是球探报告里的一个固定数字。这个插件让 PA 不
 - SHA256：`716D19548C73AB371A29B3147F18B85F4A4AF426105A8F5EAF388809BD65B668`
 - 压缩包内已含 DLL、6 张球探头像、`scouts.txt` 和本说明文档。
 
-> 仓库根目录已放 `FM27DynamicPA-0.5.1.zip`，可直接下载；CDN 镜像 [https://aka.doubaocdn.com/s/B5RJ6ig92y](https://aka.doubaocdn.com/s/B5RJ6ig92y) 作为备用。`install.ps1` 默认走 CDN，也可用 `-PackageUrl` 换地址，或按文末“从源码构建”自己编译。
+> 仓库根目录已放 `FM27DynamicPA-0.5.1.zip`，可直接下载；CDN 镜像 [https://aka.doubaocdn.com/s/B5RJ6ig92y](https://aka.doubaocdn.com/s/B5RJ6ig92y) 作为备用。`install.ps1` 默认走 GitHub 直链，也可用 `-PackageUrl` 换地址，或按文末“从源码构建”自己编译。
 
 ## 快速安装
 
