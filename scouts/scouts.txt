@@ -1,0 +1,9 @@
+# FM27 Dynamic PA 球探团队配置
+# 每行：姓名|职务|负责区域|头像文件名
+# 头像放在本目录；文件名区分大小写，建议 256×256 正方形 JPG/PNG。
+沈岚|首席球探|东亚|shen_lan.jpg
+林知夏|区域球探|中国|lin_zhixia.jpg
+顾清禾|青年球探|欧洲|gu_qinghe.jpg
+唐若宁|技术球探|南美|tang_ruoning.jpg
+许蔓|门将球探|欧洲|xu_man.jpg
+苏念|数据球探|全球|su_nian.jpg
