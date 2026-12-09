@@ -92,7 +92,7 @@ Football Manager 27\BepInEx\LogOutput.log
 **Release 0.5.1 下载**：
 
 ```text
-https://aka.doubaocdn.com/s/B5RJ6ig92y
+https://github.com/leovyy/fm27-dynamic-pa/raw/main/FM27DynamicPA-0.5.1.zip
 ```
 
 SHA256：
