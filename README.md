@@ -28,13 +28,13 @@ FM 的 PA 通常是球探报告里的一个固定数字。这个插件让 PA 不
 
 ## 下载
 
-**Release 0.5.1（推荐）**：[FM27DynamicPA-0.5.1.zip](https://aka.doubaocdn.com/s/B5RJ6ig92y)
+**Release 0.5.1（推荐）**：[FM27DynamicPA-0.5.1.zip](https://github.com/leovyy/fm27-dynamic-pa/raw/main/FM27DynamicPA-0.5.1.zip)
 
 - 大小：121,758 字节
 - SHA256：`716D19548C73AB371A29B3147F18B85F4A4AF426105A8F5EAF388809BD65B668`
 - 压缩包内已含 DLL、6 张球探头像、`scouts.txt` 和本说明文档。
 
-> GitHub 仓库正文只保存文本和安装脚本；二进制 Release 包放在公开 CDN 镜像，避免仓库体积和二进制 diff 问题。链接失效时，可用 `install.ps1` 的 `-PackageUrl` 换镜像，或按文末“从源码构建”自己编译。
+> 仓库根目录已放 `FM27DynamicPA-0.5.1.zip`，可直接下载；CDN 镜像 [https://aka.doubaocdn.com/s/B5RJ6ig92y](https://aka.doubaocdn.com/s/B5RJ6ig92y) 作为备用。`install.ps1` 默认走 CDN，也可用 `-PackageUrl` 换地址，或按文末“从源码构建”自己编译。
 
 ## 快速安装
 
@@ -42,7 +42,7 @@ FM 的 PA 通常是球探报告里的一个固定数字。这个插件让 PA 不
 
 1. **先装 BepInEx 6（IL2CPP x64）**。本插件在 `BepInEx 6.0.0-be.791` 上实测；不要用 Mono 版。
 2. 关闭游戏。
-3. 下载 [Release 0.5.1](https://aka.doubaocdn.com/s/B5RJ6ig92y) 并解压；或下载本仓库后在根目录运行 `install.ps1`（脚本会自动下载并校验 Release 包）：
+3. 下载 [Release 0.5.1](https://github.com/leovyy/fm27-dynamic-pa/raw/main/FM27DynamicPA-0.5.1.zip) 并解压；或下载本仓库后在根目录运行 `install.ps1`（脚本会自动下载并校验 Release 包）：
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -GameDir "D:\SteamLibrary\steamapps\common\Football Manager 27"
    ```
