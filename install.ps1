@@ -11,7 +11,7 @@
 [CmdletBinding()]
 param(
     [string]$GameDir = "",
-    [string]$PackageUrl = "https://aka.doubaocdn.com/s/B5RJ6ig92y",
+    [string]$PackageUrl = "https://github.com/leovyy/fm27-dynamic-pa/raw/main/FM27DynamicPA-0.5.1.zip",
     [string]$ExpectedSha256 = "716D19548C73AB371A29B3147F18B85F4A4AF426105A8F5EAF388809BD65B668"
 )
 
