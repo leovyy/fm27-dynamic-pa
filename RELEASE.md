@@ -1,56 +1,22 @@
-# Release 0.5.1
+# FM27 Dynamic PA 0.5.33
 
-## 下载
+适用于 **Windows Steam FM27 27.2（build 27154886）**，需要 BepInEx 6 IL2CPP x64。
 
-GitHub 仓库直链：
+## 更新内容
 
-```text
-https://github.com/leovyy/fm27-dynamic-pa/raw/main/FM27DynamicPA-0.5.1.zip
-```
+- 修复任职俱乐部识别。「仅本队」和本队提醒按当前经理任职俱乐部运行，切档会清除旧状态。
+- 重做 **F3 球探报告**，加入上调、下调、未读与故事筛选。球员头像可从本地 `graphics` 的映射查找。
+- 原版悬浮球支持四种极速旋转预览，带方向拖影和不同刹停节奏。保留呼吸光圈，可在设置中隐藏悬浮球或关闭正式入场动画。
+- 12 类比赛情报故事支持按档进行证据对照。当前需要提供逐场证据，故事对照不写入 PA。
 
-备用 CDN：
+## 验证
 
-```text
-https://aka.doubaocdn.com/s/B5RJ6ig92y
-```
+89 项离线断言通过。利物浦和重庆铜梁龙的测试副本通过切档和「仅本队」验证，浏览阿森纳页面时 F3 仍显示实际任职的利物浦。四种预览已在游戏内验证。上述实测使用只读模式。
 
-- 文件名：`FM27DynamicPA-0.5.1.zip`
-- 大小：121,758 字节
-- SHA256：`716D19548C73AB371A29B3147F18B85F4A4AF426105A8F5EAF388809BD65B668`
+安装前备份存档并完全退出游戏。解压并合并 `BepInEx` 目录，载入生涯后按 **F3**。完整步骤见 [安装说明](./INSTALL.md)。
 
-## 压缩包内容
+## 安装包与校验
 
-```text
-BepInEx/plugins/FM27DynamicPA/FM27DynamicPA.dll
-BepInEx/plugins/FM27DynamicPA/scouts/scouts.txt
-BepInEx/plugins/FM27DynamicPA/scouts/*.jpg
-README.md
-INSTALL.md
-CHANGELOG.md
-LICENSE
-src/DynamicPa.cs
-src/build.ps1
-```
-
-## 校验
-
-PowerShell：
-
-```powershell
-Get-FileHash .\FM27DynamicPA-0.5.1.zip -Algorithm SHA256
-```
-
-输出应为：
-
-```text
-716D19548C73AB371A29B3147F18B85F4A4AF426105A8F5EAF388809BD65B668
-```
-
-## 源码包
-
-`FM27DynamicPA-0.5.1-repo-bundle.zip` 含源码、文档、package 和安装脚本，适合想阅读/修改源码的人。
-
-## 说明
-
-- 内置 6 张球探头像为原创 AI 生成素材，随包分发；球员头像不随包附带，读取玩家本机头像包。
-- 公开仓库不包含游戏本体、第三方头像包或用户存档。
+- [FM27DynamicPA-0.5.33.zip](./FM27DynamicPA-0.5.33.zip)
+- 大小 245,249 字节
+- SHA-256 `32BF3229F860324A583CE4343D990812D8A4A00987EBF4A50E3CF0373715027B`

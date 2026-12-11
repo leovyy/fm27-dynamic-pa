@@ -1,117 +1,82 @@
-#requires -Version 5.1
-<#
-  FM27 Dynamic PA 0.5.1 安装脚本
-  两种用法：
-    1) 下载了完整 Release 包并解压：直接运行本脚本（可加 -GameDir 指定游戏目录）
-    2) 只在 GitHub 上看到本脚本：脚本会自动从发布地址下载 0.5.1 安装包
-  用法：
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -GameDir "D:\SteamLibrary\steamapps\common\Football Manager 27"
-#>
+﻿#requires -Version 5.1
 [CmdletBinding()]
 param(
-    [string]$GameDir = "",
-    [string]$PackageUrl = "https://github.com/leovyy/fm27-dynamic-pa/raw/main/FM27DynamicPA-0.5.1.zip",
-    [string]$ExpectedSha256 = "716D19548C73AB371A29B3147F18B85F4A4AF426105A8F5EAF388809BD65B668"
+    [string]$GameDir,
+    [string]$PackagePath,
+    [string]$PackageUrl = 'https://raw.githubusercontent.com/leovyy/fm27-dynamic-pa/main/FM27DynamicPA-0.5.33.zip',
+    [ValidatePattern('^[a-fA-F0-9]{64}$')][string]$ExpectedSha256 = '32BF3229F860324A583CE4343D990812D8A4A00987EBF4A50E3CF0373715027B'
 )
 
-$ErrorActionPreference = "Stop"
-$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ErrorActionPreference = 'Stop'
+$packageName = 'FM27DynamicPA-0.5.33.zip'
+$candidates = @('C:/Program Files (x86)/Steam', 'C:/Program Files/Steam', 'D:/SteamLibrary', 'E:/SteamLibrary')
+if ($GameDir) {
+    $candidates = @($GameDir)
+} else {
+    $candidates = @($candidates | ForEach-Object { Join-Path $_ 'steamapps/common/Football Manager 27' })
+}
+$GameDir = $candidates | Where-Object {
+    Test-Path -LiteralPath (Join-Path $_ 'BepInEx/core/BepInEx.Core.dll') -PathType Leaf
+} | Select-Object -First 1
+if (!$GameDir) { throw 'FM27 with BepInEx 6 was not found. Specify -GameDir.' }
+$GameDir = (Resolve-Path -LiteralPath $GameDir).Path
+$gameExe = Join-Path $GameDir 'fm.exe'
+if (Get-Process -Name fm -ErrorAction SilentlyContinue | Where-Object Path -EQ $gameExe) {
+    throw 'Exit FM27 before installing the update.'
+}
 
-function Find-GameDir {
-    $candidates = New-Object System.Collections.Generic.List[string]
-    if ($GameDir) { $candidates.Add($GameDir) }
-    $candidates.Add("C:\Program Files (x86)\Steam\steamapps\common\Football Manager 27")
-    $candidates.Add("C:\Program Files\Steam\steamapps\common\Football Manager 27")
-    $candidates.Add("D:\SteamLibrary\steamapps\common\Football Manager 27")
-    $candidates.Add("E:\SteamLibrary\steamapps\common\Football Manager 27")
-    foreach ($p in $candidates) {
-        if ($p -and (Test-Path -LiteralPath (Join-Path $p "BepInEx\core\BepInEx.Core.dll"))) { return $p }
+$temporary = Join-Path ([IO.Path]::GetTempPath()) ('FM27DynamicPA-' + [guid]::NewGuid().ToString('N'))
+[IO.Directory]::CreateDirectory($temporary) | Out-Null
+try {
+    if (!$PackagePath) {
+        $nearby = Join-Path $PSScriptRoot $packageName
+        if (Test-Path -LiteralPath $nearby -PathType Leaf) {
+            $PackagePath = $nearby
+        } else {
+            $PackagePath = Join-Path $temporary $packageName
+            Invoke-WebRequest -Uri $PackageUrl -OutFile $PackagePath -UseBasicParsing
+        }
     }
-    return $null
-}
+    $hash = (Get-FileHash -LiteralPath $PackagePath -Algorithm SHA256).Hash
+    if ($hash -ne $ExpectedSha256) { throw "Package SHA-256 verification failed: $hash" }
 
-$root = Find-GameDir
-if (-not $root) {
-    throw "没有找到 Football Manager 27 + BepInEx。请先安装 BepInEx 6 IL2CPP x64，或用 -GameDir 指定游戏根目录。"
-}
-
-$pkg = Join-Path $here "package\BepInEx\plugins\FM27DynamicPA"
-$tempRoot = $null
-
-if (-not (Test-Path -LiteralPath $pkg)) {
-    Write-Host "本地没有 package 目录，正在下载 0.5.1 安装包..."
-    Write-Host ("  " + $PackageUrl)
-    $tempRoot = Join-Path $env:TEMP ("FM27DynamicPA-" + [guid]::NewGuid().ToString("N"))
-    New-Item -ItemType Directory -Force -Path $tempRoot | Out-Null
-    $zip = Join-Path $tempRoot "FM27DynamicPA-0.5.1.zip"
-    Invoke-WebRequest -Uri $PackageUrl -OutFile $zip -UseBasicParsing
-    $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
-    Write-Host ("  SHA256: " + $hash)
-    if ($ExpectedSha256 -and $hash -ne $ExpectedSha256.ToUpperInvariant()) {
-        throw "安装包校验失败：期望 $ExpectedSha256，实际 $hash。请重新下载或检查网络。"
+    $expanded = Join-Path $temporary 'expanded'
+    Expand-Archive -LiteralPath $PackagePath -DestinationPath $expanded
+    $package = Join-Path $expanded 'BepInEx/plugins/FM27DynamicPA'
+    $required = @('FM27DynamicPA.dll', 'ball.png', 'scouts/scouts.txt', 'scouts/gu_qinghe.jpg',
+        'scouts/lin_zhixia.jpg', 'scouts/shen_lan.jpg', 'scouts/su_nian.jpg',
+        'scouts/tang_ruoning.jpg', 'scouts/xu_man.jpg')
+    foreach ($file in $required) {
+        if (!(Test-Path -LiteralPath (Join-Path $package $file) -PathType Leaf)) {
+            throw "Package file missing: $file"
+        }
     }
-    Expand-Archive -LiteralPath $zip -DestinationPath $tempRoot -Force
-    $pkg = Join-Path $tempRoot "BepInEx\plugins\FM27DynamicPA"
-}
+    $plugins = Join-Path $GameDir 'BepInEx/plugins'
+    $destination = Join-Path $plugins 'FM27DynamicPA'
+    New-Item -ItemType Directory -Path (Join-Path $destination 'scouts') -Force | Out-Null
 
-if (-not (Test-Path -LiteralPath $pkg)) {
-    throw "安装包不完整：找不到插件目录 $pkg"
-}
-
-$dest = Join-Path $root "BepInEx\plugins\FM27DynamicPA"
-New-Item -ItemType Directory -Force -Path $dest | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $dest "scouts") | Out-Null
-
-# 1) 复制/解码插件文件，保留相对路径
-$files = Get-ChildItem -LiteralPath $pkg -Recurse -File
-$count = 0
-foreach ($f in $files) {
-    $rel = $f.FullName.Substring($pkg.Length).TrimStart('\', '/')
-    if ($f.Extension -ieq ".b64") {
-        $outRel = $rel -replace '\.b64$', ''
-        $outPath = Join-Path $dest $outRel
-        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $outPath) | Out-Null
-        $text = [System.IO.File]::ReadAllText($f.FullName)
-        $bytes = [System.Convert]::FromBase64String($text)
-        [System.IO.File]::WriteAllBytes($outPath, $bytes)
-        Write-Host ("  decoded: " + $outRel + " (" + $bytes.Length + " bytes)")
-        $count++
-    } else {
-        $outPath = Join-Path $dest $rel
-        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $outPath) | Out-Null
-        Copy-Item -LiteralPath $f.FullName -Destination $outPath -Force
-        $count++
+    $legacy = Join-Path $plugins 'FM27DynamicPA.dll'
+    $main = Join-Path $destination 'FM27DynamicPA.dll'
+    $stamp = (Get-Date -Format 'yyyyMMdd-HHmmssfff') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
+    if (Test-Path -LiteralPath $main -PathType Leaf) {
+        Copy-Item -LiteralPath $main -Destination "$main.bak-$stamp"
     }
-}
 
-# 2) 处理旧的顶层 DLL，避免 BepInEx 重复加载
-$legacy = Join-Path $root "BepInEx\plugins\FM27DynamicPA.dll"
-if (Test-Path -LiteralPath $legacy) {
-    $bak = $legacy + ".bak-" + (Get-Date -Format "yyyyMMdd-HHmmss")
-    Move-Item -LiteralPath $legacy -Destination $bak -Force
-    Write-Host ("  已备份旧的顶层 DLL: " + $bak)
-}
+    foreach ($file in $required) {
+        $target = Join-Path $destination $file
+        if ($file.StartsWith('scouts/') -and (Test-Path -LiteralPath $target -PathType Leaf)) { continue }
+        Copy-Item -LiteralPath (Join-Path $package $file) -Destination $target -Force
+    }
+    if (Test-Path -LiteralPath $legacy -PathType Leaf) {
+        Move-Item -LiteralPath $legacy -Destination "$legacy.bak-$stamp"
+    }
 
-$dll = Join-Path $dest "FM27DynamicPA.dll"
-if (-not (Test-Path -LiteralPath $dll)) {
-    throw "安装失败：没有生成 $dll"
-}
-$scoutsTxt = Join-Path $dest "scouts\scouts.txt"
-if (-not (Test-Path -LiteralPath $scoutsTxt)) {
-    throw "安装失败：没有生成 $scoutsTxt"
-}
-
-Write-Host ""
-Write-Host "安装完成："
-Write-Host ("  游戏目录: " + $root)
-Write-Host ("  插件:     " + $dll)
-Write-Host ("  球探:     " + (Join-Path $dest "scouts"))
-Write-Host ("  文件数:   " + $count)
-Write-Host ""
-Write-Host "下一步：启动游戏，进入存档后按 F7。"
-Write-Host "如果球员头像不显示，请检查 BepInEx\config\local.fm27.dynamic-pa.cfg 里的 GraphicsRoot。"
-
-if ($tempRoot -and (Test-Path -LiteralPath $tempRoot)) {
-    Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Output "FM27 Dynamic PA 0.5.33 installed in $destination"
+    Write-Output 'Load a career and press F3 to open the scout inbox.'
+} finally {
+    $full = [IO.Path]::GetFullPath($temporary)
+    $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\', '/')
+    if ([IO.Path]::GetDirectoryName($full) -eq $tempRoot -and [IO.Path]::GetFileName($full) -match '^FM27DynamicPA-[0-9a-f]{32}$') {
+        Remove-Item -LiteralPath $full -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
